@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HRM Labs — HR Management System</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body>
+    <header>
+      <!-- Left: hamburger + logo -->
+      <div class="header-left">
+        <button class="hamburger" id="hamburger-btn" onclick="toggleSidebar()" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <div class="logo">
+          <div class="logo-icon">
+            <i data-lucide="building-2"></i>
+          </div>
+          <div class="logo-text">
+            <span class="logo-name">HRM<em>Labs</em></span>
+            <span class="logo-sub">HR Management System</span>
+          </div>
+        </div>
+
+        <div class="header-divider-v"></div>
+
+        <div class="header-breadcrumb">
+          <i data-lucide="layers" class="breadcrumb-icon"></i>
+          <span class="breadcrumb-org">Labs Corp</span>
+          <i data-lucide="chevron-right" class="breadcrumb-arrow"></i>
+          <span class="breadcrumb-page" id="breadcrumb-page">Employee Directory</span>
+        </div>
+      </div>
+
+      <!-- Right: status + version + avatar -->
+      <div class="header-right">
+
+        <div class="header-divider-v"></div>
+
+        <span class="header-pill">v1.0</span>
+
+        <div class="header-divider-v"></div>
+
+        <div class="header-avatar" title="Admin User">
+          <div class="avatar-ring">
+            <i data-lucide="user-round"></i>
+          </div>
+          <div class="avatar-info">
+            <span class="avatar-name">Admin</span>
+            <span class="avatar-role">HR Manager</span>
+          </div>
+          <i data-lucide="chevron-down" class="avatar-chevron"></i>
+        </div>
+      </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <div class="app-body">
+      <aside class="sidebar">
+        <span class="sidebar-label">Menu</span>
+
+        <button
+          class="nav-btn active"
+          data-tab="employees"
+          onclick="switchTab('employees')"
+        >
+          <span class="nav-icon"><i data-lucide="users"></i></span>
+          Employees
+          <span class="nav-count" id="emp-count">0</span>
+        </button>
+
+        <button class="nav-btn" data-tab="leave" onclick="switchTab('leave')">
+          <span class="nav-icon"><i data-lucide="clipboard-list"></i></span>
+          Leave Requests
+          <span class="nav-count" id="leave-count">0</span>
+        </button>
+      </aside>
+
+      <main class="main">
+        <!-- EMPLOYEES PANEL -->
+
+        <div id="panel-employees" class="panel active">
+          <div class="page-header">
+            <div class="page-title">Employee Directory</div>
+            <div class="page-subtitle">
+              Manage your workforce and leave balances
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card blue">
+              <div class="stat-label">Total Employees</div>
+              <div class="stat-value" id="stat-total">—</div>
+            </div>
+
+            <div class="stat-card green">
+              <div class="stat-label">Avg. Leave Balance</div>
+              <div class="stat-value" id="stat-balance">—</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon blue">
+                  <i data-lucide="user-plus"></i>
+                </div>
+
+                <div>
+                  <div class="card-title">Add New Employee</div>
+                  <div class="card-desc">Fill in details below</div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Full Name</label>
+                <input
+                  id="emp-name"
+                  type="text"
+                  placeholder="e.g. Jane Smith"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Department</label>
+                <input
+                  id="emp-dept"
+                  type="text"
+                  placeholder="e.g. Engineering"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Leave Balance (days)</label>
+                <input
+                  id="emp-balance"
+                  type="number"
+                  min="0"
+                  placeholder="e.g. 14"
+                />
+              </div>
+
+              <div class="btn-row">
+                <button
+                  class="btn btn-primary"
+                  id="btn-add-emp"
+                  onclick="addEmployee()"
+                >
+                  Add Employee
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon purple">
+                  <i data-lucide="zap"></i>
+                </div>
+
+                <div>
+                  <div class="card-title">Quick Actions</div>
+                  <div class="card-desc">Manage the directory</div>
+                </div>
+              </div>
+
+              <div class="info-row">
+                <i data-lucide="info"></i>
+                Use the form on the left to add employees. Delete any record
+                from the table below.
+              </div>
+
+              <div class="btn-row" style="margin-top: 0.5rem">
+                <button class="btn btn-secondary" onclick="loadEmployees()">
+                  <i data-lucide="refresh-ccw"></i> Refresh
+                </button>
+
+                <!-- <button class="btn btn-secondary" onclick="checkApiStatus()">
+                  <i data-lucide="plug"></i> Check API
+                </button> -->
+              </div>
+
+              <hr class="divider" />
+
+              <div
+                style="
+                  font-size: 0.78rem;
+                  font-weight: 700;
+                  letter-spacing: 0.08em;
+                  text-transform: uppercase;
+                  color: var(--muted);
+                  margin-bottom: 0.5rem;
+                "
+              >
+                API Endpoint
+              </div>
+
+              <div
+                style="
+                  font-family: var(--mono);
+                  font-size: 0.78rem;
+                  color: var(--accent);
+                  background: var(--surface2);
+                  border: 1px solid var(--border);
+                  padding: 0.5rem 0.85rem;
+                  border-radius: 6px;
+                "
+              >
+                http://localhost:3000
+              </div>
+            </div>
+          </div>
+
+          <div class="section-row">
+            <span class="section-title">All Employees</span>
+            <span class="count-tag" id="emp-count-label">0 employees</span>
+          </div>
+
+          <div id="emp-table-wrap"></div>
+        </div>
+
+        <!-- LEAVE PANEL -->
+
+        <div id="panel-leave" class="panel">
+          <div class="page-header">
+            <div class="page-title">Leave Requests</div>
+            <div class="page-subtitle">Submit and manage employee leave</div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card blue">
+              <div class="stat-label">Total Requests</div>
+              <div class="stat-value" id="stat-leave">—</div>
+            </div>
+
+            <div class="stat-card amber">
+              <div class="stat-label">Pending Approval</div>
+              <div class="stat-value" id="stat-pending">—</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon green">
+                  <i data-lucide="file-text"></i>
+                </div>
+
+                <div>
+                  <div class="card-title">New Leave Request</div>
+                  <div class="card-desc">Submit a leave request</div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Employee ID</label>
+                <input id="leave-emp-id" type="number" placeholder="e.g. 1" />
+                <div class="emp-quick-list" id="emp-quick-list"></div>
+              </div>
+
+              <div class="form-group">
+                <label>Start Date</label>
+                <input id="leave-start" type="date" />
+              </div>
+
+              <div class="form-group">
+                <label>End Date</label>
+                <input id="leave-end" type="date" />
+              </div>
+
+              <div class="form-group">
+                <label>Reason</label>
+                <input
+                  id="leave-reason"
+                  type="text"
+                  placeholder="e.g. Annual vacation"
+                />
+              </div>
+
+              <div class="btn-row">
+                <button
+                  class="btn btn-primary"
+                  id="btn-submit-leave"
+                  onclick="createLeave()"
+                >
+                  Submit Request
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon amber">
+                  <i data-lucide="info"></i>
+                </div>
+
+                <div>
+                  <div class="card-title">How It Works</div>
+                  <div class="card-desc">Leave request workflow</div>
+                </div>
+              </div>
+
+              <div class="info-row">
+                <i data-lucide="star"></i>
+                Leave balance is automatically deducted by 1 day when a request
+                is created.
+              </div>
+
+              <div class="info-row">
+                <i data-lucide="check-circle"></i>
+                Pending requests can be approved from the table below.
+              </div>
+
+              <hr class="divider" />
+
+              <div
+                style="
+                  font-size: 0.78rem;
+                  font-weight: 700;
+                  letter-spacing: 0.08em;
+                  text-transform: uppercase;
+                  color: var(--muted);
+                  margin-bottom: 0.75rem;
+                "
+              >
+                Status Legend
+              </div>
+
+              <div style="display: flex; gap: 0.6rem; flex-wrap: wrap">
+                <span class="chip chip-pending">pending</span>
+                <span class="chip chip-approved">approved</span>
+              </div>
+
+              <hr class="divider" />
+
+              <button
+                class="btn btn-secondary"
+                onclick="loadLeave()"
+                style="width: 100%"
+              >
+                <i data-lucide="refresh-ccw"></i> Refresh Leave Requests
+              </button>
+            </div>
+          </div>
+
+          <div class="section-row">
+            <span class="section-title">All Requests</span>
+            <span class="count-tag" id="leave-count-label">0 requests</span>
+          </div>
+
+          <div id="leave-table-wrap"></div>
+        </div>
+      </main>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="script.js"></script>
+
+    <script>
+      lucide.createIcons();
+
+      // ── Sidebar Toggle ────────────────────────────────────────────────────────
+      const sidebar        = document.querySelector('.sidebar');
+      const hamburgerBtn   = document.getElementById('hamburger-btn');
+      const sidebarOverlay = document.getElementById('sidebar-overlay');
+      const isMobile       = () => window.innerWidth <= 768;
+
+      // Breadcrumb sync with tab switching
+      const _origSwitchTab = switchTab;
+      window.switchTab = function(tab) {
+        _origSwitchTab(tab);
+        const labels = { employees: 'Employee Directory', leave: 'Leave Requests' };
+        const el = document.getElementById('breadcrumb-page');
+        if (el) el.textContent = labels[tab] || tab;
+      };
+
+      function toggleSidebar() {
+        const open = isMobile()
+          ? sidebar.classList.toggle('mobile-open')
+          : !sidebar.classList.toggle('collapsed');
+
+        hamburgerBtn.classList.toggle('open',
+          isMobile() ? sidebar.classList.contains('mobile-open') : !sidebar.classList.contains('collapsed')
+        );
+
+        if (isMobile()) {
+          sidebarOverlay.classList.toggle('visible', sidebar.classList.contains('mobile-open'));
+        }
+      }
+
+      // Close sidebar when resizing from mobile to desktop
+      window.addEventListener('resize', () => {
+        if (!isMobile()) {
+          sidebar.classList.remove('mobile-open');
+          sidebarOverlay.classList.remove('visible');
+          // Keep hamburger state in sync
+          hamburgerBtn.classList.toggle('open', !sidebar.classList.contains('collapsed'));
+        }
+      });
+    </script>
+  </body>
+</html>
